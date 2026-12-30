@@ -1,7 +1,7 @@
 import { findLanguage } from "./languages";
 
 export type Provider = "gemini" | "groq" | "claude";
-export type Action = "explain" | "icon" | "off";
+export type Action = "explain" | "translate" | "icon" | "off";
 
 export interface Settings {
   provider: Provider;
@@ -28,7 +28,7 @@ export const DEFAULT_MODELS: Record<Provider, string> = {
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
 
-const ACTIONS: readonly Action[] = ["explain", "icon", "off"];
+const ACTIONS: readonly Action[] = ["explain", "translate", "icon", "off"];
 
 export function normalize(raw: unknown): Settings {
   const value = (raw ?? {}) as Partial<Settings>;

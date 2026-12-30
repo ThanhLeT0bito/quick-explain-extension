@@ -14,6 +14,7 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test</
 <style>body{font:18px/1.6 Georgia;margin:60px;height:2400px}</style>
 <h1>Reading page</h1>
 <p id="p">Old news first. The network stayed <b id="word">resilient</b> under heavy load. More text follows here.</p>
+<p id="wide">Every engineer on the platform team agreed that the new design would keep the whole network stable even when traffic doubled overnight.</p>
 <p id="vi" lang="vi"><span id="viword">xin</span> chào các bạn</p>
 <p><input id="input" value="resilient text"> <button id="button">resilient</button></p>
 <div id="edit" contenteditable>editable resilient</div>
@@ -209,8 +210,58 @@ try {
     await popupWith(page, "kiên cường");
     const main = await until("Explain", () => inspect(page, "main"));
     await page.mouse.click(main.x, main.y);
-    await popupWith(page, "tải nặng");
+    const popup = await popupWith(page, "tải nặng");
+    const selected = await page.evaluate(() => getSelection().getRangeAt(0).getBoundingClientRect().width);
+    assert.ok(Math.abs(popup.right - popup.left - Math.max(300, selected)) <= 2, `popup ${popup.right - popup.left}, selected ${selected}`);
     assert.equal(await inspect(page, "icon"), null);
+  });
+
+  await check("popup stays small", async () => {
+    await reset(page);
+    await set({ doubleClick: "icon" });
+    await clicks(page, "#word", 2);
+    const icon = await until("icon", () => inspect(page, "icon"));
+    await page.mouse.click(icon.x, icon.y);
+    const small = await popupWith(page, "kiên cường");
+    await page.screenshot({ path: path.join(out, "popup-small.png") });
+    assert.ok(small.right - small.left <= 240 && small.bottom - small.top <= 70, JSON.stringify({ ...small, html: "" }));
+    await set({ doubleClick: "explain" });
+    await reset(page);
+    await clicks(page, "#word", 2);
+    const full = await popupWith(page, "Vẫn chạy");
+    assert.ok(full.right - full.left <= 300 && full.bottom - full.top <= 190, JSON.stringify({ ...full, html: "" }));
+  });
+
+  await check("a long selection gives an equally wide popup, up to a limit", async () => {
+    for (const [selector, expected] of [["#p", null], ["#wide", 720]]) {
+      await reset(page);
+      await clicks(page, selector, 3);
+      const icon = await until("icon", () => inspect(page, "icon"));
+      await page.mouse.click(icon.x, icon.y);
+      const popup = await popupWith(page, "kiên cường");
+      const selected = await page.evaluate(() => getSelection().getRangeAt(0).getBoundingClientRect().width);
+      const width = popup.right - popup.left;
+      assert.ok(Math.abs(width - (expected ?? Math.min(720, selected))) <= 2, `${selector}: popup ${width}, selected ${selected}`);
+      if (selector === "#p") await page.screenshot({ path: path.join(out, "popup-wide.png") });
+    }
+  });
+
+  await check("translate only: opens at once and leaves explaining to the button", async () => {
+    await options.bringToFront();
+    await options.select("#doubleClick", "translate");
+    await options.select("#select", "translate");
+    await page.bringToFront();
+    for (const act of [() => clicks(page, "#word", 2), () => drag(page, "#p")]) {
+      await reset(page);
+      await act();
+      await popupWith(page, "kiên cường");
+      assert.ok(await inspect(page, "main"), "Explain button");
+      assert.ok(!(await inspect(page, "popup")).html.includes("Vẫn chạy"));
+    }
+    await reset(page);
+    await clicks(page, "#viword", 2);
+    await until("icon", () => inspect(page, "icon"));
+    await set({ doubleClick: "explain", select: "icon" });
   });
 
   await check("triple-click is a selection, not a double-click", async () => {

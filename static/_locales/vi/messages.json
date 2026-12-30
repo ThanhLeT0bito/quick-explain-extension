@@ -126,6 +126,9 @@
   "actionExplain": {
     "message": "Giải thích luôn"
   },
+  "actionTranslate": {
+    "message": "Chỉ dịch"
+  },
   "actionIcon": {
     "message": "Hiện icon"
   },
@@ -133,7 +136,7 @@
     "message": "Tắt"
   },
   "actionNote": {
-    "message": "“Giải thích luôn” gửi chữ tới AI mỗi lần. Ở trang viết bằng ngôn ngữ của bạn, double-click chỉ hiện icon."
+    "message": "“Giải thích luôn” gửi chữ tới AI mỗi lần. “Chỉ dịch” dùng bộ dịch miễn phí của Chrome nếu đã tải, nếu chưa thì dùng AI. Ở trang viết bằng ngôn ngữ của bạn, double-click chỉ hiện icon."
   },
   "languageTitle": {
     "message": "Ngôn ngữ"

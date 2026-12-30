@@ -34,7 +34,7 @@ const openPopup = (selected: Selected, explainNow: boolean) =>
 
 function act(action: Action, selected: Selected): void {
   if (action === "off") return;
-  if (action === "explain") openPopup(selected, true);
+  if (action === "explain" || action === "translate") openPopup(selected, action === "explain");
   else open((onClose) => showIcon(selected, () => openPopup(selected, false), onClose));
 }
 
@@ -56,9 +56,9 @@ function onMouseUp(event: MouseEvent): void {
       }
       if (!doubleClick || selected.text.includes(" ")) return act(settings.select, selected);
       const action = settings.doubleClick;
-      // Reading a page already in your own language: do not spend an AI request on every double-click.
+      // Reading a page already in your own language: no popup, and no AI request, on every double-click.
       const readable = sameLanguage(selected.pageLanguage, settings.target);
-      act(action === "explain" && readable ? "icon" : action, selected);
+      act(action !== "off" && readable ? "icon" : action, selected);
     },
     doubleClick ? DOUBLE_CLICK_WAIT_MS : 0,
   );

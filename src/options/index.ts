@@ -131,7 +131,12 @@ model.onchange = () => void save((current) => ({ models: { ...current.models, [c
 
 for (const name of ["doubleClick", "select"] as const) {
   const box = byId<HTMLSelectElement>(name);
-  box.append(option("explain", t("actionExplain")), option("icon", t("actionIcon")), option("off", t("actionOff")));
+  box.append(
+    option("explain", t("actionExplain")),
+    option("translate", t("actionTranslate")),
+    option("icon", t("actionIcon")),
+    option("off", t("actionOff")),
+  );
   box.onchange = () => void save(() => ({ [name]: box.value as Action }));
 }
 

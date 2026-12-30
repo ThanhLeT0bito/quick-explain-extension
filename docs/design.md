@@ -30,8 +30,8 @@ Xong khi:
 
 | Thao tác | Mặc định | Đổi được thành |
 | --- | --- | --- |
-| Double-click một từ | Giải thích luôn | Hiện icon, Tắt |
-| Bôi đen bằng chuột | Hiện icon | Giải thích luôn, Tắt |
+| Double-click một từ | Giải thích luôn | Chỉ dịch, Hiện icon, Tắt |
+| Bôi đen bằng chuột | Hiện icon | Giải thích luôn, Chỉ dịch, Tắt |
 
 - Icon nằm cạnh cuối vùng chọn, biến mất khi bỏ chọn, cuộn trang hoặc nhấn Esc.
 - Popup nằm dưới vùng chọn; thiếu chỗ thì lật lên trên. Đóng bằng Esc, nút ✕ hoặc click ra ngoài.
@@ -128,7 +128,8 @@ Chrome không cam kết điều này; nếu Chrome đổi, extension tự chuy�
 
 ## 6. Riêng tư và API key
 
-- Chữ chỉ rời máy khi người dùng double-click, bấm icon hoặc bấm nút, hay bôi đen ở chế độ "Giải thích luôn".
+- Chữ chỉ rời máy khi người dùng double-click, bấm icon hoặc bấm nút, hay bôi đen ở chế độ "Giải thích luôn"
+  hoặc "Chỉ dịch" (khi chưa tải bộ dịch của Chrome).
 - Key nằm trong `chrome.storage.local`, **không được mã hóa**. Ai vào được hồ sơ Chrome trên máy thì đọc được. Trang cài
   đặt ghi rõ điều này và khuyên đặt hạn mức chi tiêu cho key.
 - Giới hạn `storage.local` cho phần tin cậy của extension (`setAccessLevel`), nên content script không đọc được key.

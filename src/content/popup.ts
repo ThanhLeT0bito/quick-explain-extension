@@ -31,6 +31,15 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   if (selected.kind === "word") title.append(element("span", "word", selected.text), pronunciation);
   else title.append(element("div", "quote", selected.text));
 
+  let copyText = "";
+  const copy = iconButton("copy", message("copy"), async () => {
+    const copied = await navigator.clipboard.writeText(copyText).then(() => true, () => false);
+    copy.title = message(copied ? "copied" : "copyFailed");
+    copy.setAttribute("aria-label", copy.title);
+    copy.classList.add(copied ? "good" : "error");
+  }, "square");
+  copy.hidden = true;
+
   const header = element("header");
   header.append(
     title,
@@ -38,6 +47,8 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
       spoke = true;
       send({ type: "speak", text: selected.text });
     }, "square"),
+    copy,
+    iconButton("settings", message("settings"), () => send({ type: "openOptions" }), "square"),
     iconButton("close", message("close"), () => overlay.dispose(), "square"),
   );
 
@@ -46,20 +57,15 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   translation.setAttribute("aria-live", "polite");
   explanation.setAttribute("aria-live", "polite");
 
-  let copyText = "";
-  const copy = button(message("copy"), async () => {
-    try {
-      await navigator.clipboard.writeText(copyText);
-      copy.textContent = message("copied");
-    } catch {
-      copy.textContent = message("copyFailed");
-    }
-  });
-  copy.hidden = true;
-  const footer = element("footer");
-  footer.append(copy, button(message("settings"), () => send({ type: "openOptions" })));
-  popup.append(header, translation, explanation);
-  if (extensionAlive()) popup.append(footer);
+  const explainButton = button(message("explain"), () => explain(), "main");
+  explainButton.hidden = true;
+  const row = element("div", "row");
+  row.append(translation, explainButton);
+  popup.append(header, row, explanation);
+  if (selected.kind === "sentence") {
+    // As wide as the selected text, so a long answer needs fewer lines; the style sheet sets the limits.
+    popup.style.setProperty("--selected", `${Math.round(selected.range.getBoundingClientRect().width)}px`);
+  }
 
   let aiTranslated = false;
 
@@ -97,7 +103,8 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
     aiTranslated = ai;
     copyText = text;
     copy.hidden = false;
-    translation.replaceChildren(text, element("span", "tag", ai ? "AI" : "Chrome"));
+    translation.replaceChildren(text);
+    translation.title = ai ? "AI" : "Chrome";
   };
 
   const showExplanation = (value: Explanation) => {
@@ -127,6 +134,7 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   };
 
   const explain = () => {
+    explainButton.hidden = true;
     explanation.replaceChildren(element("p", "soft", message("explaining")));
     request("explain", true, (reply) => {
       if (reply.ok && reply.part === "explain") showExplanation(reply.explanation);
@@ -140,7 +148,7 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   } else {
     translate(!explainNow);
     if (explainNow) explain();
-    else if (extensionAlive()) explanation.append(button(message("explain"), explain, "main"));
+    else explainButton.hidden = !extensionAlive();
   }
   place();
 
