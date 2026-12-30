@@ -1,0 +1,216 @@
+{
+  "description": {
+    "message": "Translate and explain selected text with Chrome's translator and your own AI key."
+  },
+  "openPopup": {
+    "message": "Translate and explain"
+  },
+  "listen": {
+    "message": "Listen"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "copyFailed": {
+    "message": "Copy failed"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "explain": {
+    "message": "Explain"
+  },
+  "translating": {
+    "message": "Translating…"
+  },
+  "explaining": {
+    "message": "Explaining…"
+  },
+  "tooLong": {
+    "message": "Select a shorter text (1,000 characters at most)."
+  },
+  "errorNoKey": {
+    "message": "Add an AI key in settings to use this."
+  },
+  "errorBadKey": {
+    "message": "The AI key is not valid."
+  },
+  "errorRateLimit": {
+    "message": "The AI request limit is used up. Wait a little, then try again."
+  },
+  "errorNetwork": {
+    "message": "Could not reach the AI."
+  },
+  "errorTimeout": {
+    "message": "The AI took too long to answer."
+  },
+  "errorBadAnswer": {
+    "message": "The AI could not answer this."
+  },
+  "errorProvider": {
+    "message": "The AI returned an error."
+  },
+  "errorReload": {
+    "message": "Quick Explain was updated. Reload the page to keep using it."
+  },
+  "aiTitle": {
+    "message": "AI"
+  },
+  "provider": {
+    "message": "AI service"
+  },
+  "key": {
+    "message": "API key"
+  },
+  "getKey": {
+    "message": "Get a key"
+  },
+  "keyNone": {
+    "message": "No key yet"
+  },
+  "keySaved": {
+    "message": "Saved: ••••$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNote": {
+    "message": "The key is stored in this Chrome profile without encryption and is sent only to the selected AI. Set a spending limit for it."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "model": {
+    "message": "Model"
+  },
+  "test": {
+    "message": "Test"
+  },
+  "testing": {
+    "message": "Testing…"
+  },
+  "testOk": {
+    "message": "Works: hello → $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionsTitle": {
+    "message": "Actions"
+  },
+  "doubleClick": {
+    "message": "When I double-click a word"
+  },
+  "select": {
+    "message": "When I select text"
+  },
+  "actionExplain": {
+    "message": "Explain right away"
+  },
+  "actionIcon": {
+    "message": "Show the icon"
+  },
+  "actionOff": {
+    "message": "Do nothing"
+  },
+  "actionNote": {
+    "message": "“Explain right away” sends the text to the AI each time. On pages in your own language, double-click shows the icon instead."
+  },
+  "languageTitle": {
+    "message": "Language"
+  },
+  "target": {
+    "message": "Translate into"
+  },
+  "explainIn": {
+    "message": "Explain in"
+  },
+  "explainNative": {
+    "message": "My language"
+  },
+  "explainEnglish": {
+    "message": "Simple English"
+  },
+  "quickTitle": {
+    "message": "Quick translation"
+  },
+  "quickNote": {
+    "message": "Chrome can translate on this computer, free and without AI. It downloads the language once."
+  },
+  "download": {
+    "message": "Download"
+  },
+  "downloading": {
+    "message": "Downloading… $VALUE$%",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "quickReady": {
+    "message": "Ready"
+  },
+  "quickNeeded": {
+    "message": "Not downloaded; AI translates for now"
+  },
+  "quickUnavailable": {
+    "message": "Not available for this language; AI translates instead"
+  },
+  "downloadFailed": {
+    "message": "Download failed. Try again."
+  },
+  "sitesTitle": {
+    "message": "Turned-off sites"
+  },
+  "sitesNone": {
+    "message": "None. Turn a site off from the toolbar icon."
+  },
+  "turnOn": {
+    "message": "Turn on"
+  },
+  "siteOn": {
+    "message": "On for $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteOff": {
+    "message": "Off for $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "turnOff": {
+    "message": "Turn off for this site"
+  },
+  "turnOnSite": {
+    "message": "Turn on for this site"
+  },
+  "siteUnsupported": {
+    "message": "Extensions cannot run on this page."
+  }
+}

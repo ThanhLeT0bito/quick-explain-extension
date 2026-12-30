@@ -1,0 +1,22 @@
+{
+  "name": "quick-explain-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "e2e": "node build.mjs && node tests/e2e/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

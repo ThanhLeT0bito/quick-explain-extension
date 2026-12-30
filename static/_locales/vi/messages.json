@@ -1,0 +1,216 @@
+{
+  "description": {
+    "message": "Dịch và giải thích chữ được chọn bằng bộ dịch của Chrome và AI key của bạn."
+  },
+  "openPopup": {
+    "message": "Dịch và giải thích"
+  },
+  "listen": {
+    "message": "Nghe"
+  },
+  "close": {
+    "message": "Đóng"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Đã copy"
+  },
+  "copyFailed": {
+    "message": "Không copy được"
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "openSettings": {
+    "message": "Mở cài đặt"
+  },
+  "retry": {
+    "message": "Thử lại"
+  },
+  "explain": {
+    "message": "Giải thích"
+  },
+  "translating": {
+    "message": "Đang dịch…"
+  },
+  "explaining": {
+    "message": "Đang giải thích…"
+  },
+  "tooLong": {
+    "message": "Hãy chọn đoạn ngắn hơn (tối đa 1.000 ký tự)."
+  },
+  "errorNoKey": {
+    "message": "Nhập AI key trong cài đặt để dùng phần này."
+  },
+  "errorBadKey": {
+    "message": "AI key không hợp lệ."
+  },
+  "errorRateLimit": {
+    "message": "Đã hết lượt AI. Chờ một chút rồi thử lại."
+  },
+  "errorNetwork": {
+    "message": "Không kết nối được tới AI."
+  },
+  "errorTimeout": {
+    "message": "AI trả lời quá lâu."
+  },
+  "errorBadAnswer": {
+    "message": "AI chưa trả lời được."
+  },
+  "errorProvider": {
+    "message": "AI báo lỗi."
+  },
+  "errorReload": {
+    "message": "Quick Explain vừa cập nhật. Tải lại trang để dùng tiếp."
+  },
+  "aiTitle": {
+    "message": "AI"
+  },
+  "provider": {
+    "message": "Dịch vụ AI"
+  },
+  "key": {
+    "message": "API key"
+  },
+  "getKey": {
+    "message": "Lấy key"
+  },
+  "keyNone": {
+    "message": "Chưa có key"
+  },
+  "keySaved": {
+    "message": "Đã lưu: ••••$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNote": {
+    "message": "Key được lưu trong hồ sơ Chrome này, không mã hóa, và chỉ gửi tới AI đang chọn. Nên đặt hạn mức chi tiêu cho key."
+  },
+  "save": {
+    "message": "Lưu"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "model": {
+    "message": "Model"
+  },
+  "test": {
+    "message": "Kiểm tra"
+  },
+  "testing": {
+    "message": "Đang kiểm tra…"
+  },
+  "testOk": {
+    "message": "Chạy tốt: hello → $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionsTitle": {
+    "message": "Thao tác"
+  },
+  "doubleClick": {
+    "message": "Khi double-click một từ"
+  },
+  "select": {
+    "message": "Khi bôi đen chữ"
+  },
+  "actionExplain": {
+    "message": "Giải thích luôn"
+  },
+  "actionIcon": {
+    "message": "Hiện icon"
+  },
+  "actionOff": {
+    "message": "Tắt"
+  },
+  "actionNote": {
+    "message": "“Giải thích luôn” gửi chữ tới AI mỗi lần. Ở trang viết bằng ngôn ngữ của bạn, double-click chỉ hiện icon."
+  },
+  "languageTitle": {
+    "message": "Ngôn ngữ"
+  },
+  "target": {
+    "message": "Dịch sang"
+  },
+  "explainIn": {
+    "message": "Giải thích bằng"
+  },
+  "explainNative": {
+    "message": "Ngôn ngữ của tôi"
+  },
+  "explainEnglish": {
+    "message": "Tiếng Anh đơn giản"
+  },
+  "quickTitle": {
+    "message": "Dịch nhanh"
+  },
+  "quickNote": {
+    "message": "Chrome dịch được ngay trên máy, miễn phí và không cần AI. Chỉ cần tải ngôn ngữ một lần."
+  },
+  "download": {
+    "message": "Tải về"
+  },
+  "downloading": {
+    "message": "Đang tải… $VALUE$%",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "quickReady": {
+    "message": "Đã sẵn sàng"
+  },
+  "quickNeeded": {
+    "message": "Chưa tải; hiện đang dịch bằng AI"
+  },
+  "quickUnavailable": {
+    "message": "Không có cho ngôn ngữ này; sẽ dịch bằng AI"
+  },
+  "downloadFailed": {
+    "message": "Tải không được. Hãy thử lại."
+  },
+  "sitesTitle": {
+    "message": "Trang đã tắt"
+  },
+  "sitesNone": {
+    "message": "Chưa có. Tắt một trang bằng icon trên thanh công cụ."
+  },
+  "turnOn": {
+    "message": "Bật lại"
+  },
+  "siteOn": {
+    "message": "Đang bật cho $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteOff": {
+    "message": "Đang tắt cho $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "turnOff": {
+    "message": "Tắt cho trang này"
+  },
+  "turnOnSite": {
+    "message": "Bật cho trang này"
+  },
+  "siteUnsupported": {
+    "message": "Extension không chạy được trên trang này."
+  }
+}

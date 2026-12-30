@@ -1,0 +1,25 @@
+:root { color-scheme: light dark; --bg: #f5f6f9; --card: #fff; --fg: #1d2330; --soft: #5d6678; --line: #dfe3ea; --accent: #2f5fd0; --on-accent: #fff; --bad: #b3261e; --good: #1f7a42; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15181f; --card: #20242e; --fg: #eceff5; --soft: #a4adbd; --line: #39404e; --accent: #8fb0ff; --on-accent: #14203d; --bad: #ffb4ab; --good: #8fd6a5; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 24px; margin: 0 0 20px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 6px 16px; align-items: center; margin-bottom: 10px; }
+.line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.line input { flex: 1; min-width: 140px; }
+input, select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+button { font: inherit; border: 1px solid var(--line); background: none; color: var(--accent); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a { color: var(--accent); }
+.soft { color: var(--soft); font-size: 13px; margin: 0; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; overflow-wrap: anywhere; }
+.toolbar { width: 260px; padding: 14px; display: grid; gap: 10px; }
+.toolbar p { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
