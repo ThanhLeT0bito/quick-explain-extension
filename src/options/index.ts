@@ -19,6 +19,7 @@ const ERRORS: Partial<Record<ErrorCode, string>> = {
   noKey: "errorNoKey",
   badKey: "errorBadKey",
   rateLimit: "errorRateLimit",
+  busy: "errorBusy",
   timeout: "errorTimeout",
   badAnswer: "errorBadAnswer",
   provider: "errorProvider",
@@ -30,6 +31,7 @@ const model = byId<HTMLInputElement>("model");
 const test = byId<HTMLButtonElement>("test");
 const testResult = byId("testResult");
 const target = byId<HTMLSelectElement>("target");
+const translator = byId<HTMLSelectElement>("translator");
 const explainIn = byId<HTMLSelectElement>("explainIn");
 const download = byId<HTMLButtonElement>("download");
 const quickState = byId("quickState");
@@ -62,6 +64,8 @@ function render(): void {
   for (const name of ["doubleClick", "select"] as const) byId<HTMLSelectElement>(name).value = settings[name];
   target.value = settings.target;
   explainIn.value = settings.explainIn;
+  translator.value = settings.translator;
+  byId("quick").hidden = settings.translator === "ai";
 
   byId("noSites").hidden = settings.disabledHosts.length > 0;
   byId("sites").replaceChildren(
@@ -147,6 +151,7 @@ target.onchange = async () => {
   await save(() => ({ target: target.value }));
   await renderQuick();
 };
+translator.onchange = () => void save(() => ({ translator: translator.value as Settings["translator"] }));
 explainIn.onchange = () => void save(() => ({ explainIn: explainIn.value as Settings["explainIn"] }));
 
 test.onclick = async () => {

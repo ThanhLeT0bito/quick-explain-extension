@@ -10,7 +10,7 @@ export const STYLE = `
 }
 .icon { width: 30px; height: 30px; padding: 0; border-radius: 9px; cursor: pointer; display: grid; place-items: center; color: var(--accent); }
 .icon:hover { background: var(--accent); color: var(--bg); }
-.popup { --width: clamp(300px, var(--selected, 0px), 720px); width: max-content; min-width: min(var(--selected, 0px), 720px, calc(100vw - 16px)); max-width: min(var(--width), calc(100vw - 16px)); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; scrollbar-width: thin; border-radius: 10px; padding: 6px 6px 8px 10px; overflow-wrap: anywhere; }
+.popup { --width: clamp(300px, var(--selected, 0px), 720px); width: max-content; min-width: min(var(--selected, 0px), 720px, calc(100vw - 16px)); max-width: min(var(--width), calc(100vw - 16px)); max-height: min(400px, calc(100vh - 16px)); overflow-y: auto; scrollbar-width: thin; border-radius: 10px; padding: 6px 6px 8px 10px; overflow-wrap: anywhere; }
 header { display: flex; align-items: center; }
 .title { flex: 1; min-width: 0; margin-right: 8px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 4px; }
@@ -19,6 +19,15 @@ header { display: flex; align-items: center; }
 .soft { color: var(--soft); font-size: 12px; }
 .word + .soft { margin-left: 6px; }
 .translation { flex: 1 1 auto; max-width: 100%; font-size: 14px; font-weight: 550; }
+.translation p { margin: 2px 0 0; font-size: 12px; font-weight: 400; }
+.formatted { font-size: 13px; font-weight: 400; }
+.line { display: flex; gap: 6px; }
+.line + .line { margin-top: 3px; }
+.line > div { min-width: 0; }
+.marker { flex: none; color: var(--soft); }
+.heading, strong { font-weight: 650; }
+.heading { font-size: 14px; }
+code { font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--soft) 20%, transparent); }
 .explanation:not(:empty) { margin: 6px 4px 0 0; padding-top: 6px; border-top: 1px solid var(--line); }
 p { margin: 0 0 4px; }
 p:last-child { margin-bottom: 0; }

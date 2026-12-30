@@ -2,7 +2,7 @@ import type { OffscreenReply, RuntimeMessage } from "../shared/messages";
 
 let current: { target: string; translator: Promise<Translator> } | undefined;
 
-async function translate(text: string, target: string): Promise<string | null> {
+async function translate(lines: string[], target: string): Promise<string[] | null> {
   if (typeof Translator === "undefined") return null;
   if (current?.target !== target) {
     const pair = { sourceLanguage: "en", targetLanguage: target };
@@ -12,7 +12,10 @@ async function translate(text: string, target: string): Promise<string | null> {
   }
   const used = current;
   try {
-    return await (await used.translator).translate(text);
+    const translator = await used.translator;
+    const translated: string[] = [];
+    for (const line of lines) translated.push(await translator.translate(line));
+    return translated;
   } catch (error) {
     if (current === used) current = undefined;
     throw error;
@@ -22,9 +25,9 @@ async function translate(text: string, target: string): Promise<string | null> {
 // Lives as long as this document, which Chrome closes with the extension.
 chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, reply: (value: OffscreenReply) => void) => {
   if (message.type !== "offscreenTranslate") return false;
-  translate(message.text, message.target).then(
-    (translation) => reply({ translation }),
-    () => reply({ translation: null }),
+  translate(message.lines, message.target).then(
+    (lines) => reply({ lines }),
+    () => reply({ lines: null }),
   );
   return true;
 });

@@ -24,7 +24,8 @@ export const gemini: Complete = async ({ system, user, schema, model, key, signa
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: geminiSchema(schema),
-        thinkingConfig: { thinkingLevel: "low" },
+        // Lookups need speed. These two can go below "low"; other models may reject it.
+        thinkingConfig: { thinkingLevel: /^gemini-3\.(5-flash-lite|6-flash)$/.test(model) ? "minimal" : "low" },
       },
     },
     signal,

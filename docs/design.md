@@ -67,6 +67,7 @@ Popup theo chế độ sáng/tối của hệ điều hành.
 - **AI:** chọn Gemini, Groq hoặc Claude; nhập key; chọn model; nút **Kiểm tra**.
 - **Thao tác:** hai ô chọn như bảng trên.
 - **Ngôn ngữ:** dịch sang tiếng nào (mặc định tiếng Việt), và giải thích bằng tiếng đó hay tiếng Anh.
+- **Dịch bằng:** bộ dịch của Chrome (mặc định) hoặc AI. Chọn AI thì mục Dịch nhanh ẩn đi.
 - **Dịch nhanh:** nút tải bộ dịch của Chrome cho ngôn ngữ đang chọn.
 - **Trang đã tắt:** danh sách các trang, xóa được từng mục.
 
@@ -104,8 +105,9 @@ Content script không gọi AI trực tiếp: Chrome áp CORS của trang web ch
 
 ### Dịch
 
-1. Dùng Translator API có sẵn của Chrome (desktop, từ Chrome 138) nếu dùng được với ngôn ngữ đang chọn.
-2. Không được thì dùng AI. Tiếng Nepal luôn dùng AI vì không có trong danh sách của Chrome.
+1. Nếu "Dịch bằng" là Chrome: dùng Translator API có sẵn (desktop, từ Chrome 138) nếu dùng được với ngôn ngữ đang chọn.
+2. Nếu chọn AI: hiện bản dịch Chrome trước (nếu có), AI xong thì thay; AI lỗi thì giữ bản Chrome. Chrome không dịch được thì
+   chỉ dùng AI. Tiếng Nepal luôn dùng AI vì không có trong danh sách của Chrome.
 3. Không có cả hai thì popup dẫn tới trang cài đặt.
 
 Tải bộ dịch cần thao tác của người dùng, nên việc tải nằm ở nút trong trang cài đặt.
@@ -113,12 +115,22 @@ Tải bộ dịch cần thao tác của người dùng, nên việc tải nằm 
 Đã thử trên Chrome 159: API chạy được trong offscreen document sau khi tải ngôn ngữ bằng nút ở trang cài đặt. Tài liệu
 Chrome không cam kết điều này; nếu Chrome đổi, extension tự chuyển sang AI.
 
+### Giữ định dạng
+
+- Khi chọn câu hoặc đoạn, content script đọc cấu trúc của trang thành một phần nhỏ của Markdown: mỗi đoạn một dòng, tiêu đề,
+  danh sách (nhiều cấp, có số), chữ đậm và code. Không giữ màu, link, chữ nghiêng và bảng; mỗi ô của bảng là một dòng.
+- Bộ dịch của Chrome không hiểu định dạng, nên dịch từng dòng và thay code bằng `{0}`, `{1}`; nó giữ nguyên các ký hiệu này.
+  Dịch xong thì trả lại code nguyên văn. AI nhận Markdown và được yêu cầu giữ cấu trúc, không dịch code.
+- Popup dựng lại định dạng bằng phần tử và `textContent`, không dùng HTML từ trang hay từ AI.
+
 ### AI
 
 - Một interface `explain(request, signal)` với ba phần cài đặt. Claude dùng SDK chính thức `@anthropic-ai/sdk`; Gemini
   và Groq dùng `fetch`.
 - Model mặc định: Claude `claude-haiku-5-5`, Gemini `gemini-3.8-flash`, Groq `openai/gpt-oss-120b`. Chọn loại nhẹ vì đây
   là tra cứu ngắn, cần nhanh. Tên model của Gemini và Groq phải kiểm tra lại lúc làm. Người dùng gõ được tên model khác.
+- Gemini báo quá tải (503) hoặc quá 5 giây chưa trả lời: hỏi thêm `gemini-3.5-flash-lite`, bên nào xong trước thì dùng. Trong
+  5 phút sau đó hỏi thẳng model này. Hai AI còn lại chưa có model dự phòng.
 - Kết quả là JSON theo schema cố định và được kiểm tra trước khi hiện. Với Claude, kiểm tra `stop_reason` trước khi đọc.
 - Chữ trên trang là dữ liệu, không phải chỉ dẫn; prompt ghi rõ điều này. Kết quả hiện bằng `textContent`, không dùng
   `innerHTML`.
@@ -129,7 +141,7 @@ Chrome không cam kết điều này; nếu Chrome đổi, extension tự chuy�
 ## 6. Riêng tư và API key
 
 - Chữ chỉ rời máy khi người dùng double-click, bấm icon hoặc bấm nút, hay bôi đen ở chế độ "Giải thích luôn"
-  hoặc "Chỉ dịch" (khi chưa tải bộ dịch của Chrome).
+  hoặc "Chỉ dịch" (khi dịch bằng AI).
 - Key nằm trong `chrome.storage.local`, **không được mã hóa**. Ai vào được hồ sơ Chrome trên máy thì đọc được. Trang cài
   đặt ghi rõ điều này và khuyên đặt hạn mức chi tiêu cho key.
 - Giới hạn `storage.local` cho phần tin cậy của extension (`setAccessLevel`), nên content script không đọc được key.
@@ -142,6 +154,7 @@ Chrome không cam kết điều này; nếu Chrome đổi, extension tự chuy�
 | --- | --- |
 | Chưa có key | Bản dịch nếu có, và nút mở cài đặt |
 | Key sai (401, 403) | "Key không hợp lệ", nút mở cài đặt |
+| Quá tải (503, 529) | "AI đang quá tải", nút thử lại |
 | Hết lượt (429) | Báo hết lượt, nút thử lại. Không tự gửi lại |
 | Mất mạng, hoặc quá 20 giây | Báo lỗi, nút thử lại |
 | AI trả sai định dạng hoặc từ chối | "AI chưa trả lời được", nút thử lại |

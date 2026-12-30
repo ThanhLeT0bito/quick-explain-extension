@@ -1,10 +1,12 @@
 import type { ErrorCode, Explanation, LookupReply, LookupRequest, RuntimeMessage } from "../shared/messages";
+import { withoutMarks } from "../shared/format";
 import { MAX_TEXT } from "../shared/text";
 import { button, element, iconButton } from "./dom";
 import { extensionAlive, lookup } from "./lookup";
 import { Overlay } from "./overlay";
 import { placePopup } from "./position";
 import type { Selected } from "./selection";
+import { showFormatted } from "./show-format";
 
 const message = (name: string) => (extensionAlive() ? chrome.i18n.getMessage(name) : "");
 
@@ -52,7 +54,7 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
     iconButton("close", message("close"), () => overlay.dispose(), "square"),
   );
 
-  const translation = element("div", "translation");
+  const translation = element("div", selected.formatted ? "translation formatted" : "translation");
   const explanation = element("div", "explanation");
   translation.setAttribute("aria-live", "polite");
   explanation.setAttribute("aria-live", "polite");
@@ -78,11 +80,12 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
     popup.style.top = `${top}px`;
   };
 
-  const showError = (target: HTMLElement, code: ErrorCode, detail: string | undefined, retry: () => void) => {
+  const showError = (target: HTMLElement, code: ErrorCode, detail: string | undefined, retry: () => void, keep = false) => {
     const texts: Record<ErrorCode, string> = {
       noKey: message("errorNoKey"),
       badKey: message("errorBadKey"),
       rateLimit: message("errorRateLimit"),
+      busy: message("errorBusy"),
       network: message("errorNetwork"),
       timeout: message("errorTimeout"),
       badAnswer: message("errorBadAnswer"),
@@ -90,7 +93,8 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
       unavailable: "",
       reload: reloadText,
     };
-    target.replaceChildren(element("p", code === "noKey" ? "soft" : "error", texts[code]));
+    if (!keep) target.replaceChildren();
+    target.append(element("p", code === "noKey" || keep ? "soft" : "error", texts[code]));
     if (code === "noKey" || code === "badKey") {
       target.append(button(message("openSettings"), () => send({ type: "openOptions" })));
     } else if (code !== "reload" && code !== "unavailable") {
@@ -101,9 +105,9 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   const showTranslation = (text: string, ai: boolean) => {
     if (aiTranslated && !ai) return;
     aiTranslated = ai;
-    copyText = text;
+    copyText = selected.formatted ? withoutMarks(text) : text;
     copy.hidden = false;
-    translation.replaceChildren(text);
+    translation.replaceChildren(...(selected.formatted ? showFormatted(text) : [text]));
     translation.title = ai ? "AI" : "Chrome";
   };
 
@@ -119,24 +123,44 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
     if (value.example) explanation.append(element("p", "example", value.example));
   };
 
-  const request = (part: LookupRequest["part"], allowAi: boolean, done: (reply: LookupReply) => void) =>
-    lookup({ part, kind: selected.kind, text: selected.text, sentence: selected.sentence, allowAi }, signal, (reply) => {
+  const request = (part: LookupRequest["part"], by: LookupRequest["by"], done: (reply: LookupReply) => void) =>
+    lookup({ part, kind: selected.kind, text: selected.text, formatted: selected.formatted, sentence: selected.sentence, by }, signal, (reply) => {
       done(reply);
       place();
     });
 
-  const translate = (allowAi: boolean) => {
+  const translate = (by: LookupRequest["by"]) => {
     translation.replaceChildren(element("span", "soft", message("translating")));
-    request("translate", allowAi, (reply) => {
-      if (reply.ok && reply.part === "translate") showTranslation(reply.translation, reply.source === "ai");
-      else if (!reply.ok && !aiTranslated) showError(translation, reply.code, reply.detail, () => translate(allowAi));
+    request("translate", by, (reply) => {
+      if (reply.ok && reply.part === "translate") {
+        showTranslation(reply.translation, reply.source === "ai");
+        if (reply.preview && !aiTranslated) improve();
+      } else if (!reply.ok && !aiTranslated) showError(translation, reply.code, reply.detail, () => translate(by));
+    });
+  };
+
+  /** Chrome's translation is on screen; replace it when the AI's arrives, keep it when that fails. */
+  const improve = () => {
+    const waiting = element("p", "soft", message("aiTranslating"));
+    translation.append(waiting);
+    request("translate", "ai", (reply) => {
+      waiting.remove();
+      if (reply.ok && reply.part === "translate") showTranslation(reply.translation, true);
+      else if (!reply.ok && !aiTranslated) {
+        const before = translation.childNodes.length;
+        const retry = () => {
+          while (translation.childNodes.length > before) translation.lastChild!.remove();
+          improve();
+        };
+        showError(translation, reply.code, reply.detail, retry, true);
+      }
     });
   };
 
   const explain = () => {
     explainButton.hidden = true;
     explanation.replaceChildren(element("p", "soft", message("explaining")));
-    request("explain", true, (reply) => {
+    request("explain", "ai", (reply) => {
       if (reply.ok && reply.part === "explain") showExplanation(reply.explanation);
       else if (!reply.ok) showError(explanation, reply.code, reply.detail, explain);
     });
@@ -146,7 +170,7 @@ export function showPopup(selected: Selected, explainNow: boolean, onClose: () =
   if (selected.text.length > MAX_TEXT) {
     translation.replaceChildren(element("span", "error", message("tooLong")));
   } else {
-    translate(!explainNow);
+    translate(explainNow ? "chrome" : "any");
     if (explainNow) explain();
     else explainButton.hidden = !extensionAlive();
   }

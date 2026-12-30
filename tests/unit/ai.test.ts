@@ -1,11 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { askAi } from "../../src/background/ai";
+import { askAi, forgetSlowModels } from "../../src/background/ai";
 import { explainPrompt, readExplanation, readTranslation, translatePrompt } from "../../src/background/ai/prompt";
 import { findLanguage } from "../../src/shared/languages";
 import type { LookupRequest } from "../../src/shared/messages";
 import { normalize, PROVIDERS, type Provider } from "../../src/shared/settings";
 
-const request: LookupRequest = { part: "translate", kind: "word", text: "bank", sentence: "We sat on the bank.", allowAi: true };
+const request: LookupRequest = { part: "translate", kind: "word", text: "bank", formatted: "", sentence: "We sat on the bank.", by: "any" };
 const prompt = translatePrompt(request, findLanguage("vi"));
 const never = new AbortController().signal;
 const settingsFor = (provider: Provider) => normalize({ provider, keys: { gemini: "KG", groq: "KQ", claude: "KC" } });
@@ -34,7 +34,7 @@ function fakeFetch(body: unknown, status = 200) {
   return calls;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); forgetSlowModels(); });
 
 test.each(PROVIDERS)("%s: sends the key and reads the answer", async (provider) => {
   const calls = fakeFetch(wrap[provider]('{"translation":" bờ sông "}'));
@@ -67,7 +67,7 @@ test.each(PROVIDERS)("%s: failures become error codes", async (provider) => {
 test.each(PROVIDERS)("%s: slow answers time out", async (provider) => {
   vi.stubGlobal("fetch", (_url: string, { signal }: RequestInit) =>
     new Promise((_resolve, reject) => signal!.addEventListener("abort", () => reject(signal!.reason))));
-  await expect(askAi(settingsFor(provider), prompt, readTranslation, never, 30)).rejects.toMatchObject({ code: "timeout" });
+  await expect(askAi(settingsFor(provider), prompt, readTranslation, never, { timeoutMs: 30 })).rejects.toMatchObject({ code: "timeout" });
 });
 
 test("no key: fails without a request; Gemini's 400 for a malformed key is a key error", async () => {
@@ -85,4 +85,45 @@ test("explanation: language, page text kept out of the instructions, fields clea
   expect(readExplanation({ translation: "a", meaning: "b", points: ["1", 2, " ", "3", "4", "5"] }))
     .toEqual({ translation: "a", meaning: "b", ipa: "", partOfSpeech: "", example: "", points: ["1", "3", "4"] });
   expect(() => readExplanation({ translation: "a" })).toThrow();
+});
+
+/** Answers per model: a status, or "hang". */
+function fakeGemini(behaviour: Record<string, number | "hang">) {
+  const models: string[] = [];
+  vi.stubGlobal("fetch", (url: string, { signal }: RequestInit) => {
+    const model = /models\/([^:]+):/.exec(url)![1]!;
+    models.push(model);
+    const status = behaviour[model]!;
+    if (status === "hang") return new Promise((_resolve, reject) => signal!.addEventListener("abort", () => reject(signal!.reason)));
+    const body = status === 200 ? wrap.gemini(JSON.stringify({ translation: model })) : { error: { message: "high demand" } };
+    return Promise.resolve(new Response(JSON.stringify(body), { status }));
+  });
+  return models;
+}
+
+const MAIN = "gemini-3.8-flash";
+const LITE = "gemini-3.5-flash-lite";
+const askGemini = (options?: object) => askAi(settingsFor("gemini"), prompt, readTranslation, never, options);
+
+test("gemini overloaded: the faster model answers, and is asked first next time", async () => {
+  const models = fakeGemini({ [MAIN]: 503, [LITE]: 200 });
+  expect(await askGemini()).toBe(LITE);
+  expect(await askGemini()).toBe(LITE);
+  expect(models).toEqual([MAIN, LITE, LITE]);
+});
+
+test("gemini slow: the faster model answers while the first still hangs", async () => {
+  fakeGemini({ [MAIN]: "hang", [LITE]: 200 });
+  expect(await askGemini({ slowMs: 20 })).toBe(LITE);
+});
+
+test("gemini: both failing reports an error; other errors do not try a second model", async () => {
+  fakeGemini({ [MAIN]: 503, [LITE]: 503 });
+  await expect(askGemini()).rejects.toMatchObject({ code: "busy" });
+  forgetSlowModels();
+  fakeGemini({ [MAIN]: "hang", [LITE]: "hang" });
+  await expect(askGemini({ slowMs: 10, timeoutMs: 60 })).rejects.toMatchObject({ code: "timeout" });
+  const models = fakeGemini({ [MAIN]: 429, [LITE]: 200 });
+  await expect(askGemini()).rejects.toMatchObject({ code: "rateLimit" });
+  expect(models).toEqual([MAIN]);
 });

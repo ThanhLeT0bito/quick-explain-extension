@@ -11,6 +11,8 @@ export interface Settings {
   select: Action;
   target: string;
   explainIn: "native" | "english";
+  /** "chrome" still falls back to the AI when Chrome cannot translate. */
+  translator: "chrome" | "ai";
   disabledHosts: string[];
 }
 
@@ -48,6 +50,7 @@ export function normalize(raw: unknown): Settings {
     select: oneOf(value.select, ACTIONS, "icon"),
     target: findLanguage(value.target).code,
     explainIn: oneOf(value.explainIn, ["native", "english"], "native"),
+    translator: oneOf(value.translator, ["chrome", "ai"], "chrome"),
     disabledHosts: Array.isArray(value.disabledHosts)
       ? [...new Set(value.disabledHosts.filter((host) => typeof host === "string" && host))]
       : [],

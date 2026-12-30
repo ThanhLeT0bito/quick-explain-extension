@@ -4,7 +4,7 @@ import { cleanText, kindOf, MAX_SENTENCE, sameLanguage, sentenceAt } from "../..
 
 test("settings: empty or broken values become defaults", () => {
   const settings = normalize({ provider: "x", select: 5, target: "xx", disabledHosts: ["a.com", "a.com", 3], models: { groq: " " } });
-  expect(settings).toMatchObject({ provider: "gemini", doubleClick: "explain", select: "icon", target: "vi", disabledHosts: ["a.com"] });
+  expect(settings).toMatchObject({ provider: "gemini", doubleClick: "explain", select: "icon", target: "vi", translator: "chrome", disabledHosts: ["a.com"] });
   expect(settings.models).toEqual(DEFAULT_MODELS);
   expect(normalize(undefined).keys).toEqual({ gemini: "", groq: "", claude: "" });
 });

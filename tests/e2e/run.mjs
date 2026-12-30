@@ -19,6 +19,10 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test</
 <p><input id="input" value="resilient text"> <button id="button">resilient</button></p>
 <div id="edit" contenteditable>editable resilient</div>
 <p id="long">${LONG}</p>
+<div id="rich"><p>This updates it only on success (<code>SAVE_BUTTON</code>, above):</p>
+<ul><li><code>DARK_MODE</code> is not in <code>isKnown</code>,
+ so it returns early.</li><li>Inside the menu:<ol start="3"><li>nested item</li></ol></li></ul>
+<p>Basket 2 shows <strong>$250</strong> instead.<br>Next <b>line</b>.</p><p style="display:none">hidden</p><p id="richend"><b>Fix:</b> add a test.</p></div>
 <iframe id="frame" src="/frame" width="600" height="400"></iframe></html>`;
 const frame = `<!doctype html><html lang="en"><p>Framed <b id="word">resilient</b> text.</p></html>`;
 const server = http.createServer((request, response) => {
@@ -262,6 +266,80 @@ try {
     await clicks(page, "#viword", 2);
     await until("icon", () => inspect(page, "icon"));
     await set({ doubleClick: "explain", select: "icon" });
+  });
+
+  await check("translator: Chrome by default, the AI with its sentence when chosen", async () => {
+    await worker.evaluate(() => {
+      globalThis.realSend = chrome.runtime.sendMessage;
+      chrome.runtime.sendMessage = async () => ({ lines: ["bản dịch Chrome"] });
+    });
+    await set({ doubleClick: "translate", target: "ko" }); // Another cache key.
+    await reset(page);
+    await clicks(page, "#word", 2);
+    await popupWith(page, "bản dịch Chrome");
+    assert.equal((await ai()).calls.length, 0);
+    await options.bringToFront();
+    await options.select("#translator", "ai");
+    await until("quick section hidden", () => options.$eval("#quick", (n) => n.hidden));
+    await options.screenshot({ path: path.join(out, "options-ai.png"), fullPage: true });
+    await page.bringToFront();
+    await reset(page);
+    await clicks(page, "#word", 2);
+    await popupWith(page, "kiên cường");
+    const { calls } = await ai();
+    assert.equal(calls.length, 1);
+    assert.ok(JSON.stringify(calls[0].body).includes("The network stayed resilient under heavy load."));
+    // Slow AI: Chrome's translation is there meanwhile. Failing AI: it stays.
+    await set({ target: "th" });
+    await reset(page);
+    await ai({ delay: 900 });
+    await clicks(page, "#word", 2);
+    await popupWith(page, "AI is translating");
+    assert.ok((await inspect(page, "popup")).html.includes("bản dịch Chrome"));
+    await popupWith(page, "kiên cường");
+    assert.ok(!(await inspect(page, "popup")).html.includes("bản dịch Chrome"));
+    await set({ target: "ja" });
+    await reset(page);
+    await ai({ status: 503 });
+    await clicks(page, "#word", 2);
+    const kept = await popupWith(page, "overloaded");
+    assert.ok(kept.html.includes("bản dịch Chrome"));
+    await page.screenshot({ path: path.join(out, "popup-busy.png") });
+    await worker.evaluate(() => { chrome.runtime.sendMessage = globalThis.realSend; });
+    await set({ doubleClick: "explain", target: "vi", translator: "chrome" });
+  });
+
+  await check("translation keeps paragraphs, lists, bold and code", async () => {
+    await reset(page);
+    await worker.evaluate(() => {
+      globalThis.sent = [];
+      globalThis.realSend = chrome.runtime.sendMessage;
+      chrome.runtime.sendMessage = async ({ lines }) => (sent.push(...lines), { lines: lines.map((l) => "VI " + l.replace("**$250**", "** $ 250 **")) });
+    });
+    await page.$eval("#rich", (node) => node.scrollIntoView({ block: "center" }));
+    const from = await box(page, "#rich p");
+    const to = await box(page, "#richend");
+    await page.mouse.move(from.left + 1, from.top + 12);
+    await page.mouse.down();
+    await page.mouse.move(to.left + 200, to.top + 14, { steps: 6 });
+    await page.mouse.up();
+    const icon = await until("icon", () => inspect(page, "icon"));
+    await page.mouse.click(icon.x, icon.y);
+    const popup = await popupWith(page, "VI ");
+    assert.deepEqual(await worker.evaluate(() => sent), [
+      "This updates it only on success ({0}, above):", "{0} is not in {1}, so it returns early.", "Inside the menu:",
+      "nested item", "Basket 2 shows **$250** instead.", "Next **line**.", "**Fix:** add a test.",
+    ]);
+    for (const piece of ["<code class=\"\">SAVE_BUTTON</code>", "<strong class=\"\">$250</strong>", ">3.</span>", ">•</span>"]) assert.ok(popup.html.includes(piece), piece + "\n" + popup.html);
+    await page.screenshot({ path: path.join(out, "popup-rich.png") });
+    // The AI gets the same structure.
+    const main = await until("Explain", () => inspect(page, "main"));
+    await page.mouse.click(main.x, main.y);
+    await popupWith(page, "Vẫn chạy");
+    const body = (await ai()).calls[0].body;
+    assert.ok(JSON.parse(body.contents[0].parts[0].text).text.includes("\n- `DARK_MODE` is not in `isKnown`, so it returns early.\n- Inside the menu:\n  3. nested item\n"));
+    await worker.evaluate(() => { chrome.runtime.sendMessage = globalThis.realSend; });
+    await page.evaluate(() => scrollTo(0, 0));
   });
 
   await check("triple-click is a selection, not a double-click", async () => {

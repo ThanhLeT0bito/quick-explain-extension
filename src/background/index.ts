@@ -1,5 +1,6 @@
 import { findLanguage } from "../shared/languages";
 import { LOOKUP_PORT, type Explanation, type LookupReply, type LookupRequest, type RuntimeMessage, type TabMessage } from "../shared/messages";
+import { MAX_FORMATTED, translateFormatted } from "../shared/format";
 import { loadSettings, normalize, pageSettings } from "../shared/settings";
 import { cleanText, MAX_SENTENCE, MAX_TEXT } from "../shared/text";
 import { askAi } from "./ai";
@@ -17,15 +18,18 @@ async function lookup(request: LookupRequest, signal: AbortSignal): Promise<Look
   const settings = await loadSettings();
   const target = findLanguage(settings.target);
 
-  if (request.part === "translate") {
-    const translation = await translateWithChrome(request.text, target);
-    if (translation) return { ok: true, part: "translate", translation, source: "chrome" };
-    if (!request.allowAi) throw new LookupError("unavailable");
+  if (request.part === "translate" && request.by !== "ai") {
+    const translation = await translateFormatted(request.formatted || request.text, (lines) =>
+      translateWithChrome(lines, target),
+    );
+    const preview = settings.translator === "ai" && request.by === "any";
+    if (translation) return { ok: true, part: "translate", translation, source: "chrome", preview };
+    if (request.by === "chrome") throw new LookupError("unavailable");
   }
 
   signal.throwIfAborted();
   const key = JSON.stringify([
-    request.part, request.kind, request.text, request.sentence,
+    request.part, request.kind, request.formatted || request.text, request.sentence,
     settings.provider, settings.models[settings.provider], settings.target, settings.explainIn,
   ]);
 
@@ -35,7 +39,7 @@ async function lookup(request: LookupRequest, signal: AbortSignal): Promise<Look
       translation = await askAi(settings, translatePrompt(request, target), readTranslation, signal);
       await cache.set(key, translation);
     }
-    return { ok: true, part: "translate", translation, source: "ai" };
+    return { ok: true, part: "translate", translation, source: "ai", preview: false };
   }
 
   let explanation = await cache.get<Explanation>(key);
@@ -63,8 +67,9 @@ chrome.runtime.onConnect.addListener((port) => {
       part: raw.part === "explain" ? "explain" : "translate",
       kind: raw.kind === "word" ? "word" : "sentence",
       text: cleanText(String(raw.text)).slice(0, MAX_TEXT),
+      formatted: String(raw.formatted ?? "").slice(0, MAX_FORMATTED),
       sentence: cleanText(String(raw.sentence)).slice(0, MAX_SENTENCE),
-      allowAi: raw.allowAi !== false,
+      by: raw.by === "chrome" || raw.by === "ai" ? raw.by : "any",
     };
     const reply = await lookup(request, abort.signal).catch(failure);
     if (!abort.signal.aborted) port.postMessage(reply);
@@ -77,12 +82,12 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, reply) =
       loadSettings().then((settings) => reply(pageSettings(settings)));
       return true;
     case "testAi": {
-      const request: LookupRequest = { part: "translate", kind: "word", text: "hello", sentence: "", allowAi: true };
+      const request: LookupRequest = { part: "translate", kind: "word", text: "hello", formatted: "", sentence: "", by: "ai" };
       loadSettings()
         .then((settings) =>
           askAi(settings, translatePrompt(request, findLanguage(settings.target)), readTranslation, new AbortController().signal),
         )
-        .then((translation): LookupReply => ({ ok: true, part: "translate", translation, source: "ai" }))
+        .then((translation): LookupReply => ({ ok: true, part: "translate", translation, source: "ai", preview: false }))
         .catch(failure)
         .then(reply);
       return true;

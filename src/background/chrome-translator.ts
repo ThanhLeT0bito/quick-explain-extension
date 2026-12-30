@@ -16,13 +16,13 @@ async function ensureOffscreen(): Promise<void> {
 }
 
 /** Translates on this computer; null when Chrome cannot (language not offered or not downloaded). */
-export async function translateWithChrome(text: string, target: Language): Promise<string | null> {
+export async function translateWithChrome(lines: string[], target: Language): Promise<string[] | null> {
   if (!target.chrome) return null;
   try {
     await ensureOffscreen();
-    const message: RuntimeMessage = { type: "offscreenTranslate", text, target: target.chrome };
+    const message: RuntimeMessage = { type: "offscreenTranslate", lines, target: target.chrome };
     const reply: OffscreenReply | undefined = await chrome.runtime.sendMessage(message);
-    return reply?.translation || null;
+    return reply?.lines ?? null;
   } catch {
     return null;
   }

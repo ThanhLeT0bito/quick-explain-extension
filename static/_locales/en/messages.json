@@ -35,6 +35,9 @@
   "translating": {
     "message": "Translating…"
   },
+  "aiTranslating": {
+    "message": "AI is translating…"
+  },
   "explaining": {
     "message": "Explaining…"
   },
@@ -49,6 +52,9 @@
   },
   "errorRateLimit": {
     "message": "The AI request limit is used up. Wait a little, then try again."
+  },
+  "errorBusy": {
+    "message": "The AI service is overloaded right now."
   },
   "errorNetwork": {
     "message": "Could not reach the AI."
@@ -136,13 +142,22 @@
     "message": "Do nothing"
   },
   "actionNote": {
-    "message": "“Explain right away” sends the text to the AI each time. “Translate only” uses Chrome’s free translator when it is downloaded, otherwise the AI. On pages in your own language, double-click shows the icon instead."
+    "message": "“Explain right away” sends the text to the AI each time. “Translate only” uses the translator chosen below. On pages in your own language, double-click shows the icon instead."
   },
   "languageTitle": {
     "message": "Language"
   },
   "target": {
     "message": "Translate into"
+  },
+  "translator": {
+    "message": "Translate with"
+  },
+  "translatorChrome": {
+    "message": "Chrome (free, on this computer)"
+  },
+  "translatorAi": {
+    "message": "AI (reads the whole sentence, uses your key)"
   },
   "explainIn": {
     "message": "Explain in"

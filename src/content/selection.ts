@@ -1,9 +1,12 @@
-import { cleanText, hasLetters, kindOf, sentenceAt } from "../shared/text";
+import { MAX_FORMATTED } from "../shared/format";
+import { cleanText, hasLetters, kindOf, MAX_TEXT, sentenceAt } from "../shared/text";
 import type { Kind } from "../shared/messages";
+import { readFormatted } from "./read-format";
 
 export interface Selected {
   text: string;
   kind: Kind;
+  formatted: string;
   sentence: string;
   range: Range;
   pageLanguage: string;
@@ -29,9 +32,15 @@ export function readSelection(): Selected | null {
     text,
     kind,
     range,
+    formatted: kind === "sentence" && text.length <= MAX_TEXT ? formattedOf(range, text) : "",
     sentence: kind === "word" ? sentenceAround(range) : "",
     pageLanguage: elementOf(range.startContainer)?.closest("[lang]")?.getAttribute("lang") ?? "",
   };
+}
+
+function formattedOf(range: Range, text: string): string {
+  const formatted = readFormatted(range);
+  return formatted === text || formatted.length > MAX_FORMATTED ? "" : formatted;
 }
 
 function sentenceAround(range: Range): string {

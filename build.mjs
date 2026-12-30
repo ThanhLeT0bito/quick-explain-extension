@@ -14,6 +14,8 @@ const common = {
 await build({
   ...common,
   format: "iife",
+  // Mostly the Claude SDK; a third of the size makes the service worker start faster.
+  minify: true,
   entryPoints: {
     background: "src/background/index.ts",
     offscreen: "src/offscreen/index.ts",

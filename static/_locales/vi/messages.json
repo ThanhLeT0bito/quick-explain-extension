@@ -35,6 +35,9 @@
   "translating": {
     "message": "Đang dịch…"
   },
+  "aiTranslating": {
+    "message": "AI đang dịch…"
+  },
   "explaining": {
     "message": "Đang giải thích…"
   },
@@ -49,6 +52,9 @@
   },
   "errorRateLimit": {
     "message": "Đã hết lượt AI. Chờ một chút rồi thử lại."
+  },
+  "errorBusy": {
+    "message": "AI đang quá tải."
   },
   "errorNetwork": {
     "message": "Không kết nối được tới AI."
@@ -136,13 +142,22 @@
     "message": "Tắt"
   },
   "actionNote": {
-    "message": "“Giải thích luôn” gửi chữ tới AI mỗi lần. “Chỉ dịch” dùng bộ dịch miễn phí của Chrome nếu đã tải, nếu chưa thì dùng AI. Ở trang viết bằng ngôn ngữ của bạn, double-click chỉ hiện icon."
+    "message": "“Giải thích luôn” gửi chữ tới AI mỗi lần. “Chỉ dịch” dùng bộ dịch chọn ở mục dưới. Ở trang viết bằng ngôn ngữ của bạn, double-click chỉ hiện icon."
   },
   "languageTitle": {
     "message": "Ngôn ngữ"
   },
   "target": {
     "message": "Dịch sang"
+  },
+  "translator": {
+    "message": "Dịch bằng"
+  },
+  "translatorChrome": {
+    "message": "Chrome (miễn phí, ngay trên máy)"
+  },
+  "translatorAi": {
+    "message": "AI (hiểu theo cả câu, tốn lượt key)"
   },
   "explainIn": {
     "message": "Giải thích bằng"

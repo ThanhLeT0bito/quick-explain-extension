@@ -56,6 +56,11 @@
         <div class="row">
           <label for="target" data-i18n="target"></label>
           <select id="target"></select>
+          <label for="translator" data-i18n="translator"></label>
+          <select id="translator">
+            <option value="chrome" data-i18n="translatorChrome"></option>
+            <option value="ai" data-i18n="translatorAi"></option>
+          </select>
           <label for="explainIn" data-i18n="explainIn"></label>
           <select id="explainIn">
             <option value="native" data-i18n="explainNative"></option>
@@ -64,7 +69,7 @@
         </div>
       </section>
 
-      <section>
+      <section id="quick">
         <h2 data-i18n="quickTitle"></h2>
         <p class="soft" data-i18n="quickNote"></p>
         <div class="line" style="margin-top: 10px">
